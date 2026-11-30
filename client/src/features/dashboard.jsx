@@ -237,23 +237,6 @@ export function Dashboard({ data, go, modal, owner }) {
           </button>
         </section>
       </div>
-      <div className="daily-note">
-        <span className="daily-icon">✦</span>
-        <div>
-          <strong>
-            {tr("A little more clarity. A little more possibility.")}
-          </strong>
-          <p>
-            {tr(
-              "Your next good day starts with knowing your shop a little better.",
-            )}
-          </p>
-        </div>
-        <Button onClick={() => go("Reports")}>
-          {tr("See your reports ")}
-          <ArrowUpRight size={15} />
-        </Button>
-      </div>
     </>
   );
 }
