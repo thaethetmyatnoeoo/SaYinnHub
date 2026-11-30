@@ -258,15 +258,31 @@ export function Dashboard({ data, go, modal, owner }) {
   );
 }
 
-export function SalesChart({ sales, period = 7 }) {
+export function SalesChart({ sales, period = 7, endDate }) {
+  const totalDays = period;
+  period = Math.min(period, 120);
+  const ending = endDate ? Date.parse(endDate) : Date.now();
   const [hover, H] = useState(null);
   const [selected, selectDay] = useState(null);
   const [cursor, setCursor] = useState(null);
   const days = Array.from({ length: period }, (_, i) => {
-    const d = new Date(Date.now() - (period - 1 - i) * 86400000);
-    const key = date(d, { day: "numeric", month: "numeric", year: "numeric" });
+    const offset = Math.floor((i * totalDays) / period);
+    const nextOffset = Math.floor(((i + 1) * totalDays) / period);
+    const d = new Date(ending - (totalDays - 1 - offset) * 86400000);
+    const bucketStart = Date.parse(
+      new Date(+d + 23400000).toISOString().slice(0, 10) + "T00:00:00+06:30",
+    );
     return {
-      fullDate: date(d, { day: "numeric", month: "long", year: "numeric" }),
+      fullDate:
+        date(d, { day: "numeric", month: "long", year: "numeric" }) +
+        (nextOffset - offset > 1
+          ? " – " +
+            date(new Date(bucketStart + (nextOffset - offset) * 86400000 - 1), {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            })
+          : ""),
       label: date(
         d,
         period === 7
@@ -276,18 +292,16 @@ export function SalesChart({ sales, period = 7 }) {
       value: sales
         .filter(
           (s) =>
-            date(s.created, {
-              day: "numeric",
-              month: "numeric",
-              year: "numeric",
-            }) === key,
+            Date.parse(s.created) >= bucketStart &&
+            Date.parse(s.created) <
+              bucketStart + (nextOffset - offset) * 86400000,
         )
         .reduce((a, s) => a + s.total - refunded(s), 0),
     };
   });
   const high = Math.max(...days.map((d) => d.value), 10000) * 1.2,
     points = days.map((d, i) => [
-      48 + i * (660 / (period - 1)),
+      48 + i * (660 / Math.max(1, period - 1)),
       192 - (d.value / high) * 155,
     ]);
   const path = points.map((p, i) => (i ? "L" : "M") + p.join(" ")).join(" ");

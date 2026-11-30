@@ -5,7 +5,10 @@ import {
   registerPayments,
 } from "./features/payments.js";
 import { generatedSku } from "./features/products.js";
-import { readNotifications, registerNotifications } from "./features/notifications.js";
+import {
+  readNotifications,
+  registerNotifications,
+} from "./features/notifications.js";
 import {
   passwordPolicy,
   phoneNumber,
@@ -435,6 +438,29 @@ export async function createApp(
       hash(req.cookies.sayinn_session),
     ]);
     res.clearCookie("sayinn_session").json({ ok: true });
+  });
+  app.get("/api/v1/reports/sales", owner, async (req, res) => {
+    const range = z
+      .object({
+        start: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        end: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+      })
+      .parse(req.query);
+    const start = new Date(range.start + "T00:00:00+06:30");
+    const end = new Date(range.end + "T00:00:00+06:30");
+    if (
+      !Number.isFinite(+start) ||
+      !Number.isFinite(+end) ||
+      start > end ||
+      new Date(+start + 23400000).toISOString().slice(0, 10) !== range.start ||
+      new Date(+end + 23400000).toISOString().slice(0, 10) !== range.end
+    )
+      fail("Invalid date range.");
+    const rows = await db.query(
+      "SELECT s.*,u.name AS cashier,c.name AS customer FROM sales s JOIN users u ON s.user_id=u.id LEFT JOIN customers c ON c.id=s.customer_id WHERE s.created>=? AND s.created<? ORDER BY s.created DESC",
+      [start.toISOString(), new Date(+end + 86400000).toISOString()],
+    );
+    res.json(rows.map(parseSale));
   });
   app.get("/api/v1/workspace", async (req, res) => {
     const owner = req.user.role === "OWNER";

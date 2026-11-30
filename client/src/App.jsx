@@ -99,7 +99,7 @@ import { Landing } from "./features/account/Landing";
 import { ShopSwitcher } from "./features/account/ShopSwitcher";
 import { Profile } from "./features/account/Profile";
 import { ShopSettings } from "./features/settings/ShopSettings";
-import { FeatureSpotlight } from "./components/FeatureScene";
+
 import { ProductForm } from "./features/products/ProductForm";
 
 export default function App() {
@@ -126,6 +126,38 @@ export default function App() {
     [cart, C] = useState([]),
     [receipt, R] = useState(null);
   const routeTrail = useRef([]);
+  useEffect(() => {
+    if (!mobile) return;
+    const y = window.scrollY;
+    const body = document.body;
+    const original = {
+      position: body.style.position,
+      top: body.style.top,
+      width: body.style.width,
+      overflow: body.style.overflow,
+    };
+    Object.assign(body.style, {
+      position: "fixed",
+      top: `-${y}px`,
+      width: "100%",
+      overflow: "hidden",
+    });
+    const close = (e) => {
+      if (e.key === "Escape") SM(false);
+    };
+    const media = window.matchMedia("(min-width: 621px)");
+    const resize = () => {
+      if (media.matches) SM(false);
+    };
+    window.addEventListener("keydown", close);
+    media.addEventListener("change", resize);
+    return () => {
+      Object.assign(body.style, original);
+      window.scrollTo(0, y);
+      window.removeEventListener("keydown", close);
+      media.removeEventListener("change", resize);
+    };
+  }, [mobile]);
   const currentRoute = useRef(page);
   function rememberRoute(next) {
     if (next !== currentRoute.current) {
@@ -423,7 +455,9 @@ export default function App() {
                 {name === "Inventory" && !!low.length && (
                   <span
                     className="nav-count"
-                    aria-label={tr("{{count}} low stock alerts", { count: low.length })}
+                    aria-label={tr("{{count}} low stock alerts", {
+                      count: low.length,
+                    })}
                   />
                 )}
               </button>
@@ -530,15 +564,17 @@ export default function App() {
             {active !== "Overview" && (
               <MotionToggle enabled={motion} toggle={toggleMotion} />
             )}
-            <span className="local-date">
-              <CalendarDays size={14} />
-              {date(Date.now(), {
-                weekday: "short",
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-              })}
-            </span>
+            {!["Products", "Point of sale"].includes(active) && (
+              <span className="local-date">
+                <CalendarDays size={14} />
+                {date(Date.now(), {
+                  weekday: "short",
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                })}
+              </span>
+            )}
             <span className="topbar-line" />
             <button
               className="notification icon-btn"
@@ -627,22 +663,13 @@ export default function App() {
               </p>
             </div>
             <div className="heading-actions">
-              {["Overview", "Reports", "Sales"].includes(active) && (
+              {active === "Sales" && (
                 <Button icon={Download} onClick={() => exportCSV(data.sales)}>
                   {tr("Export report")}
                 </Button>
               )}
-              {active === "Overview" && (
-                <Button
-                  kind="primary"
-                  icon={Plus}
-                  onClick={() => go("Point of sale")}
-                >
-                  {tr("New sale")}
-                </Button>
-              )}
               {active === "Products" && (
-                <Button kind="primary" icon={Plus} onClick={() => M("product")}>
+                <Button kind="primary" onClick={() => M("product")}>
                   {tr("Add product")}
                 </Button>
               )}
@@ -656,7 +683,7 @@ export default function App() {
                 </Button>
               )}
               {active === "Team" && (
-                <Button kind="primary" icon={Plus} onClick={() => M("team")}>
+                <Button kind="primary" onClick={() => M("team")}>
                   {tr("Add cashier")}
                 </Button>
               )}
@@ -670,15 +697,14 @@ export default function App() {
               )}
             </div>
           </div>
-          <div className="shop-about-entry">
-            <button onClick={() => M("demo")}>
-              <Store size={16} />
-              {tr("About this shop")}
-              <ArrowUpRight size={14} />
-            </button>
-          </div>
-          {active !== "Overview" && (
-            <FeatureSpotlight page={tr(active)} {...props} />
+          {active === "Overview" && (
+            <div className="shop-about-entry">
+              <button onClick={() => M("demo")}>
+                <Store size={16} />
+                {tr("About this shop")}
+                <ArrowUpRight size={14} />
+              </button>
+            </div>
           )}
           {active === "Profile" && <Profile {...props} />}
           {active === "Overview" && <Dashboard {...props} />}

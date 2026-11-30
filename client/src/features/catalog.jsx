@@ -20,7 +20,7 @@ import { api, money, number, date, refunded, exportCSV } from "../api";
 import { Button, Badge, Empty, Field, ProductImage } from "../components/ui";
 
 import { ProductForm } from "./products/ProductForm";
-import { CategoryFields } from "./products/CategoryFields";
+
 export function Catalog({
   data,
   modal,
@@ -29,7 +29,6 @@ export function Catalog({
   owner,
   initialCategory = "All products",
 }) {
-  const [period, SP] = useState(30);
   const [q, Q] = useState(""),
     [category, C] = useState(initialCategory);
   const categories = ["All products", ...data.categories.map((c) => c.name)];
@@ -137,51 +136,12 @@ export function Catalog({
             </option>
           ))}
         </select>
-        {owner && (
-          <Button
-            onClick={() =>
-              modal({
-                title: "Categories",
-                content: () => (
-                  <CategoryFields
-                    data={data}
-                    act={act}
-                    notify={notify}
-                    onSelect={(c) => {
-                      C(c);
-                      modal(null);
-                    }}
-                  />
-                ),
-              })
-            }
-          >
-            {tr("Categories")}
-          </Button>
-        )}
+
         {owner && (
           <Button icon={History} onClick={archived}>
             {tr("Archived")}
           </Button>
         )}
-      </div>
-      <div className="product-activity">
-        <label>
-          {tr("Sales activity")}{" "}
-          <select
-            aria-label={tr("Product sales period")}
-            value={period}
-            onChange={(e) => SP(+e.target.value)}
-          >
-            <option value="7">{tr("Last 7 days")}</option>
-            <option value="30">{tr("Last 30 days")}</option>
-          </select>
-        </label>
-        <span>
-          {owner
-            ? tr("Completed sales in this period")
-            : tr("Your completed sales in this period")}
-        </span>
       </div>
       <div className="catalog-grid">
         {groupProducts(data.products)
@@ -190,24 +150,6 @@ export function Catalog({
             <GroupCard
               key={g.id}
               group={g}
-              extra={
-                <small>
-                  {data.sales
-                    .filter(
-                      (s) =>
-                        Date.parse(s.created) >= Date.now() - period * 86400000,
-                    )
-                    .reduce(
-                      (sum, s) =>
-                        sum +
-                        s.lines
-                          .filter((l) => g.variants.some((v) => v.id === l.id))
-                          .reduce((n, l) => n + l.qty, 0),
-                      0,
-                    )}{" "}
-                  sold · last {period} days
-                </small>
-              }
               onOpen={() =>
                 modal({
                   title: g.name,

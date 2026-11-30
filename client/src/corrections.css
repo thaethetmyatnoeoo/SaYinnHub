@@ -1372,5 +1372,304 @@ html[lang="my"] :is(input, select, textarea) {
 }
 
 /* Clear blue notification and inventory indicators. */
-.app-shell .notification i { width: 9px; height: 9px; background: #2563eb; border: 2px solid #fff7ed; top: 2px; right: 3px; }
-.app-shell .nav-count { min-width: 9px; width: 9px; height: 9px; padding: 0; flex-shrink: 0; background: #2563eb; border-radius: 50%; }
+.app-shell .notification i {
+  width: 9px;
+  height: 9px;
+  background: #2563eb;
+  border: 2px solid #fff7ed;
+  top: 2px;
+  right: 3px;
+}
+.app-shell .nav-count {
+  min-width: 9px;
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  flex-shrink: 0;
+  background: #2563eb;
+  border-radius: 50%;
+}
+
+/* Compact responsive workspace */
+.app-shell .sidebar {
+  position: fixed;
+  top: 12px;
+  bottom: 12px;
+  height: calc(100dvh - 24px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.app-shell .sidebar nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+.app-shell .sidebar .nav-item {
+  min-height: 40px;
+  padding-block: 8px;
+  margin-block: 2px;
+}
+.app-shell .sidebar .sidebar-header,
+.app-shell .sidebar .store-switch,
+.app-shell .sidebar .profile,
+.app-shell .sidebar .shift-mini {
+  flex-shrink: 0;
+}
+.app-shell .sidebar .store-switch {
+  padding: 10px;
+  margin-block: 12px;
+}
+.app-shell .sidebar .store-avatar {
+  width: 50px;
+  height: 50px;
+  min-width: 50px;
+  padding: 0;
+}
+.app-shell .store-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 0;
+  border-radius: inherit;
+}
+.receipt-paper .receipt-shop-logo {
+  display: block;
+  width: min(100%, 220px);
+  max-width: 100%;
+  height: 130px;
+  max-height: none;
+  object-fit: contain;
+  margin: 0 auto 10px;
+  padding: 0;
+}
+.app-shell .heading-actions .btn {
+  font-size: 14px;
+  width: auto;
+  min-height: 40px;
+  padding: 10px 14px;
+  gap: 6px;
+}
+.catalog-grid,
+.pos-products {
+  align-items: stretch;
+}
+.product-card.catalog-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+}
+.product-card.catalog-card > .btn:last-child {
+  margin-top: auto;
+  width: 100%;
+  min-height: 42px;
+}
+.product-card.catalog-card .product-price {
+  margin-bottom: 12px;
+}
+.product-card.catalog-card .group-title {
+  min-height: 3em;
+}
+.product-card.catalog-card .variant-summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  min-height: 2.8em;
+}
+.product-showcase .showcase-stage {
+  height: auto;
+  aspect-ratio: 4/3;
+  min-height: 0;
+}
+.product-showcase .showcase-frame {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: none !important;
+  border: 0;
+  box-shadow: none;
+}
+.product-showcase .showcase-slide .uploaded-product img {
+  object-fit: cover;
+  object-position: center;
+  padding: 0;
+}
+.product-showcase .showcase-halo,
+.product-showcase .showcase-plinth {
+  display: none;
+}
+.product-showcase .showcase-selector {
+  min-height: 48px;
+}
+.quantity .quantity-input {
+  width: 64px;
+  min-width: 0;
+  padding: 6px 3px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: center;
+  font: inherit;
+  appearance: textfield;
+}
+.quantity-input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.quantity-input:invalid {
+  outline: 2px solid #b43e2e;
+}
+.report-range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 16px 0 24px;
+}
+.report-range .field {
+  flex: 1 1 180px;
+  min-width: 0;
+  margin: 0;
+}
+.report-range input {
+  width: 100%;
+  min-width: 0;
+}
+@media (max-width: 620px) {
+  .app-shell .sidebar {
+    top: 0;
+    bottom: 0;
+    height: 100dvh;
+    border-radius: 0 20px 20px 0;
+    padding: 12px;
+  }
+  .sidebar-scrim {
+    touch-action: none;
+  }
+  .app-shell .sidebar .shift-mini {
+    padding: 8px;
+    margin-top: 6px;
+  }
+  .app-shell .workspace {
+    padding: 16px;
+  }
+  .page-heading {
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .page-heading > div:not(.heading-actions) {
+    min-width: 0;
+    flex: 1;
+  }
+  .heading-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .app-shell .page-heading .eyebrow,
+  .app-shell .page-heading p {
+    display: none;
+  }
+  .app-shell .page-heading h1 {
+    font-size: 26px;
+    overflow-wrap: anywhere;
+  }
+  .catalog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .product-card.catalog-card {
+    padding: 10px;
+    border-radius: 18px;
+  }
+  .product-card.catalog-card .group-title strong {
+    font-size: 15px;
+  }
+  .product-card.catalog-card .product-price {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  .product-card.catalog-card .variant-summary {
+    display: none;
+  }
+  .catalog-toolbar {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .catalog-toolbar .search-box {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+  .category-toolbar p {
+    display: none;
+  }
+  .category-card {
+    padding: 14px;
+    gap: 12px;
+  }
+  .category-card-actions .icon-btn {
+    width: 36px;
+    height: 40px;
+  }
+  .category-card-summary {
+    padding-right: 72px;
+  }
+  .category-card-link strong {
+    font-size: 16px;
+  }
+  .category-share {
+    display: none;
+  }
+  .report-stats {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .report-stats .panel {
+    padding: 16px;
+  }
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 360px) {
+  .catalog-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media print {
+  .receipt-paper .receipt-shop-logo {
+    width: 55mm;
+    height: 30mm;
+  }
+}
+
+.products-grid {
+  align-items: stretch;
+}
+.shop-about-emblem {
+  width: 100px;
+  height: 100px;
+  padding: 0;
+}
+.shop-about-emblem img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 0;
+}
+@media (max-height: 560px) {
+  .app-shell .sidebar {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .app-shell .sidebar nav {
+    flex: none;
+    overflow: visible;
+  }
+  .app-shell .sidebar .nav-caption {
+    display: none;
+  }
+}

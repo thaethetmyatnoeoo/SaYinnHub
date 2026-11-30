@@ -401,7 +401,7 @@
   "Ask your owner for this code. Members get cashier access only after the owner approves their request.": "ဆိုင်ကုဒ်ကိုပိုင်ရှင်ထံမေးပါ။ ပိုင်ရှင်အတည်ပြုပြီးမှ ငွေကိုင်များငွေကိုင်အဖြစ်ဝင်နိုင်မည်။",
   "Bring your counter, products, stock, and customers together. Spend less time on paperwork and more time growing your business.": "အရောင်းကောင်တာ၊ ပစ္စည်း၊ လက်ကျန်နှင့်ဖောက်သည်များကို တစ်နေရာတည်းစီမံပါ။ စာရင်းလုပ်ချိန်လျှော့ပြီး လုပ်ငန်းတိုးတက်ရေးအချိန်ပိုရပါစေ။",
   "Completed sales will appear here.": "ပြီးစီးသောအရောင်းများကို ဤနေရာတွင်ပြမည်။",
-  "Create a category using the Categories button first.": "အမျိုးအစားခလုတ်ဖြင့် အမျိုးအစားကိုအရင်ဖန်တီးပါ။",
+  "Create a category using the Categories button first.": "ဘေးမီနူးရှိ အမျိုးအစားများမှ အမျိုးအစားတစ်ခုကို အရင်ထည့်ပါ။",
   "Create and manage your own shop.": "ကိုယ်ပိုင်ဆိုင်ဖန်တီးပြီး စီမံပါ။",
   "Create first product": "ပထမဆုံးကုန်ပစ္စည်းဖန်တီးရန်",
   "Create your first product to start tracking stock.": "လက်ကျန်စာရင်းစတင်ရန် ပထမဆုံးကုန်ပစ္စည်းဖန်တီးပါ။",
@@ -860,5 +860,11 @@
   "Rename {{name}}": "{{name}} အမည်ပြောင်းရန်",
   "Remove {{name}}": "{{name}} ဖျက်ရန်",
   "Remove category": "အမျိုးအစားဖျက်ရန်",
-  "Add your first category to organize your products.": "ကုန်ပစ္စည်းများကို စီစဉ်ရန် ပထမဆုံးအမျိုးအစား ထည့်ပါ။"
+  "Add your first category to organize your products.": "ကုန်ပစ္စည်းများကို စီစဉ်ရန် ပထမဆုံးအမျိုးအစား ထည့်ပါ။",
+  "Enter a quantity within available stock.": "လက်ကျန်ပမာဏအတွင်း အရေအတွက် ထည့်ပါ။",
+  "Start date": "စတင်ရက်",
+  "End date": "ပြီးဆုံးရက်",
+  "Start date must not be after end date.": "စတင်ရက်သည် ပြီးဆုံးရက်ထက် နောက်မကျရပါ။",
+  "Invalid date range.": "ရက်အပိုင်းအခြား မမှန်ပါ။",
+  "Loading…": "ဖွင့်နေသည်…"
 }

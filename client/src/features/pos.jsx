@@ -1,4 +1,5 @@
 import { t as tr } from "../i18n";
+import { QuantityInput } from "../components/QuantityInput";
 import {
   groupProducts,
   GroupCard,
@@ -404,7 +405,11 @@ export function POS({
                       >
                         <Minus size={12} />
                       </button>
-                      <span>{l.qty}</span>
+                      <QuantityInput
+                        value={l.qty}
+                        max={l.stock}
+                        onChange={(qty) => update(l.id, qty - l.qty)}
+                      />
                       <button
                         aria-label={"Add one " + l.name + " " + variantLabel(l)}
                         onClick={() => update(l.id, 1)}

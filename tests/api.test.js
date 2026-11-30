@@ -34,6 +34,46 @@ const payload = (qty = 1) => ({
 const workspace = async (agent) =>
   (await agent.get("/api/v1/workspace").expect(200)).body;
 
+test("custom report dates include the full Myanmar day, validate ranges and exceed the workspace limit", async () => {
+  const [sample] = await db.query("SELECT * FROM sales LIMIT 1");
+  await db.transaction(async (tx) => {
+    for (let i = 0; i < 1002; i++) {
+      const id = randomUUID();
+      await tx.query(
+        "INSERT INTO sales (id,receipt,user_id,shift_id,customer_id,created,subtotal,discount,tax,total,change_amount,lines,payments,refunds,idempotency,request_hash) SELECT ?,?,user_id,shift_id,customer_id,?,subtotal,discount,tax,total,change_amount,lines,payments,refunds,?,request_hash FROM sales WHERE id=?",
+        [
+          id,
+          id,
+          i === 1001
+            ? "2020-01-02T17:30:00.000Z"
+            : i === 1000
+              ? "2020-01-02T17:29:59.999Z"
+              : "2020-01-01T17:30:00.000Z",
+          id,
+          sample.id,
+        ],
+      );
+    }
+  });
+  const response = await owner
+    .get("/api/v1/reports/sales?start=2020-01-02&end=2020-01-02")
+    .expect(200);
+  assert.equal(response.body.length, 1001);
+  assert.ok(response.body.every((sale) => Array.isArray(sale.lines)));
+  await owner
+    .get("/api/v1/reports/sales?start=2020-01-03&end=2020-01-02")
+    .expect(400);
+  await owner
+    .get("/api/v1/reports/sales?start=2020-02-30&end=2020-03-01")
+    .expect(400);
+  await cashier
+    .get("/api/v1/reports/sales?start=2020-01-02&end=2020-01-02")
+    .expect(403);
+  await request(app)
+    .get("/api/v1/reports/sales?start=2020-01-02&end=2020-01-02")
+    .expect(401);
+});
+
 test("setup is one-time and unauthenticated requests are rejected", async () => {
   await request(app).get("/api/v1/workspace").expect(401);
   await request(app)

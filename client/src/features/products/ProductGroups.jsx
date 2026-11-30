@@ -1,4 +1,5 @@
 import { Images } from "lucide-react";
+import { validQuantity } from "./quantity";
 import { t as tr } from "../../i18n";
 import {
   variantDimensions,
@@ -170,13 +171,7 @@ export function VariantPicker({
       className="variant-picker"
       onSubmit={(e) => {
         e.preventDefault();
-        if (
-          !readOnly &&
-          p &&
-          Number.isInteger(qty) &&
-          qty > 0 &&
-          qty <= available
-        ) {
+        if (!readOnly && p && validQuantity(qty, available)) {
           onAdd(p.id, qty);
           close();
         }
@@ -291,13 +286,7 @@ export function VariantPicker({
       {!readOnly && (
         <Button
           kind="primary"
-          disabled={
-            !p ||
-            available < 1 ||
-            qty < 1 ||
-            qty > available ||
-            !Number.isInteger(qty)
-          }
+          disabled={!p || available < 1 || !validQuantity(qty, available)}
         >
           {initialId ? tr("Update cart item") : tr("Add selected variant")}
         </Button>

@@ -188,7 +188,7 @@
   "Cost price (MMK)": "Cost price (MMK)",
   "Count the cash in your drawer before your first sale.": "Count the cash in your drawer before your first sale.",
   "Counted cash (MMK)": "Counted cash (MMK)",
-  "Create a category using the Categories button first.": "Create a category using the Categories button first.",
+  "Create a category using the Categories button first.": "Create a category from Categories in the sidebar first.",
   "Create a product": "Create a product",
   "Create a shop": "Create a shop",
   "Create and manage your own shop.": "Create and manage your own shop.",
@@ -916,5 +916,11 @@
   "Rename {{name}}": "Rename {{name}}",
   "Remove {{name}}": "Remove {{name}}",
   "Remove category": "Remove category",
-  "Add your first category to organize your products.": "Add your first category to organize your products."
+  "Add your first category to organize your products.": "Add your first category to organize your products.",
+  "Enter a quantity within available stock.": "Enter a quantity within available stock.",
+  "Start date": "Start date",
+  "End date": "End date",
+  "Start date must not be after end date.": "Start date must not be after end date.",
+  "Invalid date range.": "Invalid date range.",
+  "Loading…": "Loading…"
 }
