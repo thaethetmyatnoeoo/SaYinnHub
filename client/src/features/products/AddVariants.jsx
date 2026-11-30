@@ -24,23 +24,13 @@ export function AddVariants({
 }) {
   const owner = data.user.role === "OWNER";
   const [category, C] = useState(template?.category || initialCategory),
-    [selected, S] = useState(template?.id || ""),
+    [selected] = useState(template?.id || "new"),
     [name, N] = useState(template?.name || ""),
     [fields, F] = useState(template?.fields || []),
     [rows, R] = useState([blank()]),
     [busy, B] = useState(false),
     [uploads, U] = useState(0),
     [error, E] = useState("");
-  const choices = (data.productTemplates || []).filter(
-    (t) => t.category === category,
-  );
-  function choose(id) {
-    S(id);
-    const t = choices.find((t) => t.id === id);
-    N(t?.name || "");
-    F(t?.fields || []);
-    R([blank()]);
-  }
   const update = (i, k, v) =>
     R((current) => current.map((r, n) => (n === i ? { ...r, [k]: v } : r)));
   async function submit(e) {
@@ -76,7 +66,7 @@ export function AddVariants({
           disabled={!!template}
           onChange={(e) => {
             C(e.target.value);
-            S("");
+
             N("");
             F([]);
             R([blank()]);
@@ -92,24 +82,6 @@ export function AddVariants({
         <p>{tr("Create a category using the Categories button first.")}</p>
       )}
       {category && (
-        <Field label={tr("2. Select product")}>
-          <select
-            required
-            value={selected}
-            disabled={!!template}
-            onChange={(e) => choose(e.target.value)}
-          >
-            <option value="">{tr("Choose product…")}</option>
-            {choices.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-            <option value="new">{tr("+ Create New Product")}</option>
-          </select>
-        </Field>
-      )}
-      {selected && (
         <>
           <Field
             label={tr("Product name")}
