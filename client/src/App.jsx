@@ -607,7 +607,7 @@ export default function App() {
             "workspace " + (active === "Point of sale" ? "pos-workspace" : "")
           }
         >
-          <div className="page-heading">
+          <div className={"page-heading" + (active === "Overview" ? " overview-heading" : "")}>
             {active !== "Overview" && (
               <button
                 type="button"
