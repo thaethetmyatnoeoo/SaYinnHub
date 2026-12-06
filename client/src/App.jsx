@@ -110,6 +110,7 @@ export default function App() {
   );
   const collapsed = sidebarState === "collapsed";
   const [catalogCategory, setCatalogCategory] = useState("All products");
+  const [headingActions, setHeadingActions] = useState(null);
   const [motion, toggleMotion] = useSpatialMotion();
   const [status, S] = useState(null),
     [data, D] = useState(null),
@@ -662,7 +663,7 @@ export default function App() {
                 )}
               </p>
             </div>
-            <div className="heading-actions">
+            <div className="heading-actions" ref={setHeadingActions}>
               {active === "Overview" && (
                 <div className="shop-about-entry">
                   <button onClick={() => M("demo")}>
@@ -719,6 +720,7 @@ export default function App() {
             <section className="categories-page">
               <CategoryFields
                 {...props}
+                actionContainer={headingActions}
                 onSelect={(name) => {
                   setCatalogCategory(name);
                   go("Products");

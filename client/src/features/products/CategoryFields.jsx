@@ -1,8 +1,15 @@
 import { Pencil, Trash2, Tags, ArrowUpRight, Plus } from "lucide-react";
 import { t as tr } from "../../i18n";
 import React, { useState, useRef, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { Button, Field, Modal } from "../../components/ui";
-export function CategoryFields({ data, act, notify, onSelect }) {
+export function CategoryFields({
+  data,
+  act,
+  notify,
+  onSelect,
+  actionContainer,
+}) {
   const [items, S] = useState(data.categories),
     [name, N] = useState(""),
     [editing, D] = useState(""),
@@ -66,18 +73,36 @@ export function CategoryFields({ data, act, notify, onSelect }) {
             "Select a category to view its products. Custom forms are configured on each product.",
           )}
         </p>
-        <Button
-          kind="primary"
-          icon={Plus}
-          onClick={() => {
-            D("");
-            N("");
-            E("");
-            setEditorOpen(true);
-          }}
-        >
-          {tr("Add category")}
-        </Button>
+        {actionContainer ? (
+          createPortal(
+            <Button
+              kind="primary"
+              icon={Plus}
+              onClick={() => {
+                D("");
+                N("");
+                E("");
+                setEditorOpen(true);
+              }}
+            >
+              {tr("Add category")}
+            </Button>,
+            actionContainer,
+          )
+        ) : (
+          <Button
+            kind="primary"
+            icon={Plus}
+            onClick={() => {
+              D("");
+              N("");
+              E("");
+              setEditorOpen(true);
+            }}
+          >
+            {tr("Add category")}
+          </Button>
+        )}
       </div>
       <div className="category-card-grid">
         {items.map((c, index) => {
