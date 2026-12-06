@@ -158,7 +158,7 @@ export function VariantPicker({
       : {},
   );
   const [id, ID] = useState(initialId),
-    [qty, Q] = useState(initialQty);
+    [qty, Q] = useState(String(initialQty));
   const matches = matchingVariants(group.variants, dimensions, selection);
   const complete = dimensions.every((f) => Object.hasOwn(selection, f.id));
   const p =
@@ -172,7 +172,7 @@ export function VariantPicker({
       onSubmit={(e) => {
         e.preventDefault();
         if (!readOnly && p && validQuantity(qty, available)) {
-          onAdd(p.id, qty);
+          onAdd(p.id, Number(qty));
           close();
         }
       }}
@@ -273,7 +273,10 @@ export function VariantPicker({
               step={1}
               required
               value={qty}
-              onChange={(e) => Q(Number(e.target.value))}
+              onChange={(e) => Q(e.target.value)}
+              onBlur={() => {
+                if (validQuantity(qty, available)) Q(String(Number(qty)));
+              }}
             />
           )}
           {!readOnly && available === 0 && (
