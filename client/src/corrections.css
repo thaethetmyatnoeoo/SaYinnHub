@@ -1721,3 +1721,14 @@ html[lang="my"] :is(input, select, textarea) {
   .app-shell .topbar-right .avatar { width: 34px; height: 34px; flex: 0 0 34px; }
   .app-shell .topbar-right .motion-toggle { width: 30px; min-width: 30px; padding: 4px; }
 }
+
+/* Keep Overview's shop action in the heading instead of a separate spacer row. */
+.app-shell .heading-actions:empty { display: none; }
+.app-shell .heading-actions .shop-about-entry { margin: 0; }
+.app-shell .heading-actions:has(.shop-about-entry) { padding-top: 0; }
+@media (max-width: 620px) {
+  .app-shell .page-heading { row-gap: 12px; }
+  .app-shell .heading-actions .shop-about-entry { justify-content: flex-start; }
+  .app-shell .heading-actions:has(.shop-about-entry) { margin: 0; justify-content: flex-start; }
+  .app-shell .heading-actions .shop-about-entry button { min-height: 40px; padding: 8px 12px; font-size: 13px; }
+}

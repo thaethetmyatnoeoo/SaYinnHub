@@ -663,6 +663,15 @@ export default function App() {
               </p>
             </div>
             <div className="heading-actions">
+              {active === "Overview" && (
+                <div className="shop-about-entry">
+                  <button onClick={() => M("demo")}>
+                    <Store size={16} />
+                    {tr("About this shop")}
+                    <ArrowUpRight size={14} />
+                  </button>
+                </div>
+              )}
               {active === "Sales" && (
                 <Button icon={Download} onClick={() => exportCSV(data.sales)}>
                   {tr("Export report")}
@@ -697,15 +706,6 @@ export default function App() {
               )}
             </div>
           </div>
-          {active === "Overview" && (
-            <div className="shop-about-entry">
-              <button onClick={() => M("demo")}>
-                <Store size={16} />
-                {tr("About this shop")}
-                <ArrowUpRight size={14} />
-              </button>
-            </div>
-          )}
           {active === "Profile" && <Profile {...props} />}
           {active === "Overview" && <Dashboard {...props} />}
           {active === "Point of sale" && (
