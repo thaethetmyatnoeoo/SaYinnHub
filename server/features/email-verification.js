@@ -6,6 +6,7 @@ import {
   timingSafeEqual,
 } from "node:crypto";
 import { z } from "zod";
+import nodemailer from "nodemailer";
 
 const fail = (message, status = 400) => {
   throw Object.assign(new Error(message), { status });
@@ -18,6 +19,43 @@ export const emailAddress = z
   .transform((v) => v.toLowerCase());
 
 export async function sendVerificationEmail(email, code) {
+  const text = `Your Sayinn Hub verification code is ${code}. It expires in 10 minutes. Do not share this code. If you did not request it, ignore this email.`;
+  if (process.env.EMAIL_PROVIDER === "gmail") {
+    if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD)
+      fail(
+        "Email verification is not configured yet. Please contact the site owner.",
+        503,
+      );
+    const transport = nodemailer.createTransport({
+      host: "smtp.gmail.com",
+      port: 465,
+      secure: true,
+      auth: {
+        user: process.env.GMAIL_USER,
+        pass: process.env.GMAIL_APP_PASSWORD.replace(/\s/g, ""),
+      },
+      connectionTimeout: 15000,
+      greetingTimeout: 15000,
+      socketTimeout: 20000,
+    });
+    try {
+      const result = await transport.sendMail({
+        from: { name: "Sayinn Hub", address: process.env.GMAIL_USER },
+        to: email,
+        subject: "Your Sayinn Hub verification code",
+        text,
+      });
+      if (!result.accepted?.length) throw new Error("Not accepted");
+      return;
+    } catch {
+      fail(
+        "Unable to send the verification email. Please try again later.",
+        503,
+      );
+    } finally {
+      transport.close();
+    }
+  }
   if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM)
     fail(
       "Email verification is not configured yet. Please contact the site owner.",
@@ -35,7 +73,7 @@ export async function sendVerificationEmail(email, code) {
         from: process.env.EMAIL_FROM,
         to: [email],
         subject: "Your Sayinn Hub verification code",
-        text: `Your Sayinn Hub verification code is ${code}. It expires in 10 minutes. Do not share this code. If you did not request it, ignore this email.`,
+        text,
       }),
       signal: AbortSignal.timeout(15000),
     });

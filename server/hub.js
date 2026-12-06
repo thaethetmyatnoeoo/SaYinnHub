@@ -18,6 +18,7 @@ import { z } from "zod";
 import { createApp, passwordHash } from "./app.js";
 import { database } from "./database.js";
 import { configureHttp } from "./http.js";
+import { configureHealth } from "./health.js";
 import { registration, shopCodeSchema } from "./features/registration.js";
 
 const hash = (value) => createHash("sha256").update(value).digest("hex");
@@ -232,6 +233,7 @@ export async function createHub(db, { demo = false, openShop } = {}) {
   }
   const app = express();
   configureHttp(app);
+  configureHealth(app, db);
   const limit = rateLimit({
     windowMs: 15 * 60000,
     limit: 30,

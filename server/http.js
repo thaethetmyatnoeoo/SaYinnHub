@@ -1,7 +1,9 @@
 import express from "express";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
+import { proxyTrust } from "./runtime.js";
 export function configureHttp(app) {
+  app.set("trust proxy", proxyTrust());
   app.disable("x-powered-by");
   app.use(
     helmet({
