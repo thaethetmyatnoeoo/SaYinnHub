@@ -20,6 +20,7 @@ import { api, money, number, date, refunded, exportCSV } from "../api";
 import { Button, Badge, Empty, Field, ProductImage } from "../components/ui";
 
 import { ProductForm } from "./products/ProductForm";
+import { StockHistory, stockDate } from "./inventory/StockHistory";
 
 export function Catalog({
   data,
@@ -30,12 +31,14 @@ export function Catalog({
   initialCategory = "All products",
 }) {
   const [q, Q] = useState(""),
-    [category, C] = useState(initialCategory);
+    [category, C] = useState(initialCategory),
+    [lowOnly, setLowOnly] = useState(false);
   const categories = ["All products", ...data.categories.map((c) => c.name)];
   const products = data.products.filter(
     (p) =>
       (p.name + " " + p.sku).toLowerCase().includes(q.toLowerCase()) &&
-      (category === "All products" || p.category === category),
+      (category === "All products" || p.category === category) &&
+      (!lowOnly || p.stock <= p.threshold),
   );
   function edit(p) {
     modal({
@@ -115,6 +118,30 @@ export function Catalog({
   }
   return (
     <>
+      <div className="inventory-stats">
+        <section className="panel">
+          <span>{tr("Total products")}</span>
+          <strong>{number(groupProducts(data.products).length)}</strong>
+          <Package size={22} />
+        </section>
+        <section className="panel">
+          <span>{tr("Units on hand")}</span>
+          <strong>
+            {number(data.products.reduce((sum, p) => sum + p.stock, 0))}
+          </strong>
+          <Wallet size={22} />
+        </section>
+        <section className="panel">
+          <span>{tr("Low stock")}</span>
+          <strong>
+            {number(data.products.filter((p) => p.stock <= p.threshold).length)}
+          </strong>
+          <TriangleAlert
+            size={22}
+            style={{ color: "#dc2626", background: "#fee2e2" }}
+          />
+        </section>
+      </div>
       <div className="catalog-toolbar">
         <div className="search-box">
           <Search size={17} />
@@ -137,6 +164,9 @@ export function Catalog({
           ))}
         </select>
 
+        <Button aria-pressed={lowOnly} onClick={() => setLowOnly(!lowOnly)}>
+          {tr(lowOnly ? "All stock" : "Low stock")}
+        </Button>
         {owner && (
           <Button icon={History} onClick={archived}>
             {tr("Archived")}
@@ -150,6 +180,77 @@ export function Catalog({
             <GroupCard
               key={g.id}
               group={g}
+              extra={
+                <div className="product-stock-summary">
+                  <Badge
+                    tone={
+                      g.variants.some((v) => v.stock <= v.threshold)
+                        ? "amber"
+                        : "green"
+                    }
+                  >
+                    {tr(
+                      g.variants.some((v) => v.stock <= v.threshold)
+                        ? "Low stock"
+                        : "Healthy stock",
+                    )}
+                  </Badge>
+                  <small>
+                    {tr("Last updated")}:{" "}
+                    {g.variants.some((v) => v.stock_updated_at)
+                      ? stockDate(
+                          g.variants
+                            .map((v) => v.stock_updated_at)
+                            .filter(Boolean)
+                            .sort()
+                            .at(-1),
+                        )
+                      : tr("No stock additions yet")}
+                  </small>
+                  <Button
+                    icon={History}
+                    onClick={() =>
+                      modal({
+                        title: tr("Inventory updates"),
+                        subtitle: g.name,
+                        content: () =>
+                          g.variants.length === 1 ? (
+                            <StockHistory product={g.variants[0]} />
+                          ) : (
+                            <div>
+                              {g.variants.map((v) => (
+                                <div className="held-row" key={v.id}>
+                                  <span>
+                                    <strong>{variantLabel(v)}</strong>
+                                    <small>{v.sku}</small>
+                                  </span>
+                                  <Button
+                                    onClick={() =>
+                                      modal({
+                                        title: tr("Inventory updates"),
+                                        subtitle: variantLabel(v),
+                                        content: () => (
+                                          <StockHistory
+                                            key={v.id}
+                                            product={v}
+                                          />
+                                        ),
+                                      })
+                                    }
+                                  >
+                                    {tr("View all updates")}
+                                  </Button>
+                                </div>
+                              ))}
+                            </div>
+                          ),
+                      })
+                    }
+                  >
+                    {tr("Inventory updates")}
+                  </Button>
+                </div>
+              }
               onOpen={() =>
                 modal({
                   title: g.name,
@@ -187,7 +288,7 @@ export function Catalog({
               kind="primary"
               onClick={() =>
                 data.products.length
-                  ? (Q(""), C("All products"))
+                  ? (Q(""), C("All products"), setLowOnly(false))
                   : modal("product")
               }
             >
@@ -266,10 +367,13 @@ export function Inventory({ data, modal, notify, owner, go }) {
             {low.length}
             <small>{tr(" products")}</small>
           </strong>
-          <TriangleAlert size={22} />
+          <TriangleAlert
+            size={22}
+            style={{ color: "#dc2626", background: "#fee2e2" }}
+          />
         </section>
       </div>
-      <section className="panel table-panel">
+      <section className="panel table-panel inventory-table">
         <div className="table-toolbar">
           <div className="search-box">
             <Search size={17} />
@@ -305,6 +409,7 @@ export function Inventory({ data, modal, notify, owner, go }) {
                 {owner && <th>{tr("Cost / unit")}</th>}
                 <th>{tr("On hand")}</th>
                 <th>{tr("Status")}</th>
+                <th>{tr("Last updated")}</th>
                 <th />
               </tr>
             </thead>
@@ -320,76 +425,63 @@ export function Inventory({ data, modal, notify, owner, go }) {
                       </span>
                     </div>
                   </td>
-                  <td className="mono">{p.sku}</td>
-                  {owner && <td>{money(p.cost)}</td>}
-                  <td>
+                  <td className="mono" data-label={tr("SKU")}>
+                    {p.sku}
+                  </td>
+                  {owner && (
+                    <td data-label={tr("Cost / unit")}>{money(p.cost)}</td>
+                  )}
+                  <td data-label={tr("On hand")}>
                     <strong>{p.stock}</strong>
                     <small>
                       {tr("Alert at ")}
                       {p.threshold}
                     </small>
                   </td>
-                  <td>
+                  <td data-label={tr("Status")}>
                     <Badge tone={p.stock <= p.threshold ? "amber" : "green"}>
                       {p.stock <= p.threshold
                         ? tr("Running low")
                         : tr("Healthy stock")}
                     </Badge>
                   </td>
+                  <td
+                    className="stock-updated-cell"
+                    data-label={tr("Last updated")}
+                  >
+                    <button
+                      className="stock-last-update"
+                      onClick={() =>
+                        modal({
+                          title: tr("Inventory updates"),
+                          subtitle: p.name,
+                          content: () => (
+                            <StockHistory key={p.id} product={p} />
+                          ),
+                        })
+                      }
+                      aria-label={tr("View stock history for {{name}}", {
+                        name: p.name,
+                      })}
+                    >
+                      <History size={18} />
+                      <span>
+                        {p.stock_updated_at ? (
+                          <time dateTime={p.stock_updated_at}>
+                            {stockDate(p.stock_updated_at)}
+                          </time>
+                        ) : (
+                          <span>{tr("No stock additions yet")}</span>
+                        )}
+                        <small>{tr("View all updates")}</small>
+                      </span>
+                    </button>
+                  </td>
                   <td>
                     <div className="stock-actions">
                       <Button icon={Plus} onClick={() => adjust(p)}>
                         {tr("Adjust stock")}
                       </Button>
-                      <button
-                        className="icon-btn"
-                        aria-label={"Stock history for " + p.name}
-                        onClick={async () => {
-                          try {
-                            const history = await api(
-                              "/inventory/" + p.id + "/movements",
-                            );
-                            modal({
-                              title: "A little stock history",
-                              subtitle: p.name,
-                              content: () => (
-                                <div>
-                                  {history.length ? (
-                                    history.map((m) => (
-                                      <div className="timeline-item" key={m.id}>
-                                        <span className="count">
-                                          {m.delta > 0 ? "+" : ""}
-                                          {m.delta}
-                                        </span>
-                                        <div>
-                                          <strong>{m.reason}</strong>
-                                          <p>
-                                            {date(m.created, {
-                                              day: "numeric",
-                                              month: "short",
-                                              hour: "2-digit",
-                                              minute: "2-digit",
-                                            })}
-                                          </p>
-                                        </div>
-                                      </div>
-                                    ))
-                                  ) : (
-                                    <Empty
-                                      icon={History}
-                                      title="A fresh shelf"
-                                    />
-                                  )}
-                                </div>
-                              ),
-                            });
-                          } catch (e) {
-                            notify(e.message);
-                          }
-                        }}
-                      >
-                        <History size={17} />
-                      </button>
                     </div>
                   </td>
                 </tr>

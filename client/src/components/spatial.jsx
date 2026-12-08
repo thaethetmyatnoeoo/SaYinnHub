@@ -135,7 +135,7 @@ export function ProductSculpture({ image, variant = "" }) {
                     ? tr("RENEW")
                     : tr("VELVET")}
             </b>
-            <small>
+            <span className="sculpture-caption">
               {kind === "serum"
                 ? tr("DAILY SERUM")
                 : kind === "cream"
@@ -143,7 +143,7 @@ export function ProductSculpture({ image, variant = "" }) {
                   : kind === "mask"
                     ? tr("SHEET MASK")
                     : tr("LIP COLOR")}
-            </small>
+            </span>
             <em>
               {kind === "serum"
                 ? tr("30 ml")

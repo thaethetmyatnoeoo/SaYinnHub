@@ -45,6 +45,9 @@ export function AddVariants({
         ...(owner ? { fields } : {}),
         variants: rows.map(({ key, cost, ...r }) => ({
           ...r,
+          stock: Number(r.stock),
+          price: Number(r.price),
+          threshold: Number(r.threshold),
           ...(owner ? { cost: +cost } : {}),
           image: r.image || "serum.webp",
         })),
@@ -119,13 +122,7 @@ export function AddVariants({
                     step={1}
                     maxLength={100}
                     value={r[k]}
-                    onChange={(e) =>
-                      update(
-                        i,
-                        k,
-                        type === "number" ? +e.target.value : e.target.value,
-                      )
-                    }
+                    onChange={(e) => update(i, k, e.target.value)}
                   />
                 ))}
               </div>

@@ -1441,6 +1441,7 @@ td.amount {
   box-shadow: inset -2px 0 2px #431c1610;
 }
 .sculpture-label {
+  overflow: hidden;
   position: absolute;
   top: 23%;
   left: 12%;
@@ -1471,7 +1472,7 @@ td.amount {
   margin-top: 14%;
   line-height: 1;
 }
-.sculpture-label small {
+.sculpture-label .sculpture-caption {
   font-size: 1.7cqw;
   letter-spacing: 0.3px;
   line-height: 1.1;
@@ -1554,7 +1555,7 @@ td.amount {
   font-size: 3cqw;
   margin-top: 6%;
 }
-.sculpture-cream .sculpture-label small {
+.sculpture-cream .sculpture-label .sculpture-caption {
   font-size: 1.5cqw;
   margin-top: 3%;
 }
@@ -1636,7 +1637,7 @@ td.amount {
   margin-top: 20%;
   writing-mode: vertical-rl;
 }
-.sculpture-lipstick .sculpture-label small,
+.sculpture-lipstick .sculpture-label .sculpture-caption,
 .sculpture-lipstick .sculpture-label em {
   display: none;
 }
@@ -1716,7 +1717,7 @@ td.amount {
   margin-top: auto;
   font-size: 4cqw;
 }
-.sculpture-mask .sculpture-label small {
+.sculpture-mask .sculpture-label .sculpture-caption {
   font-size: 1.8cqw;
 }
 .sculpture-mask .sculpture-label em {

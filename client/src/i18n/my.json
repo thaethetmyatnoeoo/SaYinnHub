@@ -866,5 +866,22 @@
   "End date": "ပြီးဆုံးရက်",
   "Start date must not be after end date.": "စတင်ရက်သည် ပြီးဆုံးရက်ထက် နောက်မကျရပါ။",
   "Invalid date range.": "ရက်အပိုင်းအခြား မမှန်ပါ။",
-  "Loading…": "ဖွင့်နေသည်…"
+  "Loading…": "ဖွင့်နေသည်…",
+  "Last updated": "နောက်ဆုံးပြင်ဆင်ချိန်",
+  "Stock history": "လက်ကျန်ပြောင်းလဲမှုမှတ်တမ်း",
+  "View stock history for {{name}}": "{{name}} ၏ လက်ကျန်မှတ်တမ်းကို ကြည့်ရန်",
+  "View all updates": "မှတ်တမ်းအားလုံးကြည့်ရန်",
+  "Every recorded stock change, newest first.": "လက်ကျန်ပြောင်းလဲမှုအားလုံးကို နောက်ဆုံးမှတ်တမ်းမှ စ၍ ပြထားသည်။",
+  "Loading stock history…": "လက်ကျန်မှတ်တမ်းများ ရယူနေသည်…",
+  "No stock changes yet": "လက်ကျန်ပြောင်းလဲမှု မရှိသေးပါ",
+  "New stock adjustments, sales and returns will appear here.": "လက်ကျန်ပြင်ဆင်မှု၊ အရောင်းနှင့် ပြန်အပ်မှုမှတ်တမ်းများ ဤနေရာတွင် ပေါ်လာပါမည်။",
+  "Load older updates": "အရင်မှတ်တမ်းများ ထပ်ကြည့်ရန်",
+  "You’re viewing all recorded updates.": "မှတ်တမ်းအားလုံးကို ပြထားပါသည်။",
+  "Inventory updates": "လက်ကျန်ဖြည့်သွင်းမှုမှတ်တမ်း",
+  "Stock additions and restocks, newest first.": "လက်ကျန်ဖြည့်သွင်းမှုများကို နောက်ဆုံးမှတ်တမ်းမှ စ၍ ပြထားသည်။",
+  "No stock additions yet": "လက်ကျန်ဖြည့်သွင်းမှု မရှိသေးပါ",
+  "Stock additions will appear here when inventory is replenished.": "လက်ကျန်ဖြည့်သွင်းသည့်အခါ မှတ်တမ်းများ ဤနေရာတွင် ပေါ်လာပါမည်။",
+  "You’re viewing all stock additions.": "လက်ကျန်ဖြည့်သွင်းမှုမှတ်တမ်းအားလုံးကို ပြထားပါသည်။",
+  "Sales history": "အရောင်းမှတ်တမ်း",
+  "Back to point of sale": "အရောင်းကောင်တာသို့ ပြန်သွားရန်"
 }

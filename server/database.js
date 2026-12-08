@@ -101,6 +101,7 @@ export async function database(
       "CREATE TABLE IF NOT EXISTS holds (id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), label TEXT NOT NULL, lines TEXT NOT NULL, created TEXT NOT NULL)",
       "CREATE TABLE IF NOT EXISTS audit (id TEXT PRIMARY KEY, actor TEXT NOT NULL, action TEXT NOT NULL, record TEXT NOT NULL, details TEXT NOT NULL, created TEXT NOT NULL)",
       "CREATE TABLE IF NOT EXISTS movements (id TEXT PRIMARY KEY, product_id TEXT NOT NULL REFERENCES products(id), delta INTEGER NOT NULL, reason TEXT NOT NULL, created TEXT NOT NULL)",
+      "CREATE INDEX IF NOT EXISTS movements_product_created ON movements(product_id,created,id)",
       "CREATE TABLE IF NOT EXISTS refunds (id TEXT PRIMARY KEY, sale_id TEXT NOT NULL REFERENCES sales(id), shift_id TEXT NOT NULL REFERENCES shifts(id), amount INTEGER NOT NULL CHECK(amount>=0), method TEXT NOT NULL, created TEXT NOT NULL)",
       "CREATE TABLE IF NOT EXISTS sequences (day TEXT PRIMARY KEY, value INTEGER NOT NULL)",
       "CREATE INDEX IF NOT EXISTS sales_created ON sales(created)",

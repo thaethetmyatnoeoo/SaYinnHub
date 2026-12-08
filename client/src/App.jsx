@@ -68,10 +68,10 @@ import {
 const navigation = [
   ["Overview", LayoutDashboard],
   ["Point of sale", ShoppingBag],
-  ["Sales", ReceiptText],
+
   ["Products", Package],
   ["Categories", Tags],
-  ["Inventory", Boxes],
+
   ["Reports", ChartNoAxesCombined],
   ["Team", Users],
   ["Activity", History],
@@ -91,7 +91,7 @@ import {
 import { Dashboard } from "./features/dashboard";
 import { Sales } from "./features/sales";
 import { POS } from "./features/pos";
-import { Catalog, Inventory } from "./features/catalog";
+import { Catalog } from "./features/catalog";
 import { Customers } from "./features/customers";
 import { Reports } from "./features/reports";
 import { Auth } from "./features/account/Auth";
@@ -161,6 +161,7 @@ export default function App() {
   }, [mobile]);
   const currentRoute = useRef(page);
   function rememberRoute(next) {
+    if (next === "Inventory") next = "Products";
     if (next !== currentRoute.current) {
       routeTrail.current.push(currentRoute.current);
       routeTrail.current = routeTrail.current.slice(-40);
@@ -230,6 +231,7 @@ export default function App() {
     return () => window.removeEventListener("hashchange", handler);
   }, []);
   function go(p) {
+    if (p === "Inventory") p = "Products";
     if (p !== "Products") setCatalogCategory("All products");
     rememberRoute(p);
     location.hash = p;
@@ -365,8 +367,11 @@ export default function App() {
           ].includes(p),
         );
   const active =
-    ["Profile", "Customers"].includes(page) || allowed.some(([p]) => p === page)
-      ? page
+    ["Profile", "Customers", "Sales", "Inventory"].includes(page) ||
+    allowed.some(([p]) => p === page)
+      ? page === "Inventory"
+        ? "Products"
+        : page
       : owner
         ? "Overview"
         : "Point of sale";
@@ -453,7 +458,7 @@ export default function App() {
               >
                 <Icon size={18} />
                 <span className="nav-label">{tr(name)}</span>
-                {name === "Inventory" && !!low.length && (
+                {name === "Products" && !!low.length && (
                   <span
                     className="nav-count"
                     aria-label={tr("{{count}} low stock alerts", {
@@ -558,7 +563,7 @@ export default function App() {
             </button>
             <span>{tr("Workspace")}</span>
             <ChevronRight size={13} />
-            <strong>{tr(active)}</strong>
+            <strong>{tr(active === "Sales" ? "Sales history" : active)}</strong>
           </div>
           <div className="topbar-right">
             <LanguageSwitcher />
@@ -603,17 +608,24 @@ export default function App() {
           </div>
         </header>
         <main
-          key={data.shopCode + active}
+          key={data.shopCode + (active === "Sales" ? "Point of sale" : active)}
           className={
             "workspace " + (active === "Point of sale" ? "pos-workspace" : "")
           }
         >
-          <div className={"page-heading" + (active === "Overview" ? " overview-heading" : "")}>
+          <div
+            className={
+              "page-heading" +
+              (active === "Overview" ? " overview-heading" : "")
+            }
+          >
             {active !== "Overview" && (
               <button
                 type="button"
                 className="icon-btn page-back"
-                onClick={goBack}
+                onClick={
+                  active === "Sales" ? () => go("Point of sale") : goBack
+                }
                 aria-label={tr("Back")}
                 title={tr("Back")}
               >
@@ -633,7 +645,7 @@ export default function App() {
                   ? tr("Welcome, {{name}}", {
                       name: data.user.name.split(" ")[0],
                     })
-                  : tr(active)}
+                  : tr(active === "Sales" ? "Sales history" : active)}
                 <span className="heading-dot">.</span>
                 {active === "Overview" && (
                   <Sun className="greeting-sun" size={26} />
@@ -674,9 +686,14 @@ export default function App() {
                 </div>
               )}
               {active === "Sales" && (
-                <Button icon={Download} onClick={() => exportCSV(data.sales)}>
-                  {tr("Export report")}
-                </Button>
+                <>
+                  <Button icon={ArrowLeft} onClick={() => go("Point of sale")}>
+                    {tr("Back to point of sale")}
+                  </Button>
+                  <Button icon={Download} onClick={() => exportCSV(data.sales)}>
+                    {tr("Export report")}
+                  </Button>
+                </>
               )}
               {active === "Products" && (
                 <Button kind="primary" onClick={() => M("product")}>
@@ -698,19 +715,26 @@ export default function App() {
                 </Button>
               )}
               {active === "Point of sale" && (
-                <Button
-                  icon={data.shift ? Clock : Play}
-                  onClick={() => M(data.shift ? "closeShift" : "openShift")}
-                >
-                  {data.shift ? tr("Manage shift") : tr("Open shift")}
-                </Button>
+                <>
+                  <Button
+                    icon={data.shift ? Clock : Play}
+                    onClick={() => M(data.shift ? "closeShift" : "openShift")}
+                  >
+                    {data.shift ? tr("Manage shift") : tr("Open shift")}
+                  </Button>
+                  <Button icon={ReceiptText} onClick={() => go("Sales")}>
+                    {tr("Sales history")}
+                  </Button>
+                </>
               )}
             </div>
           </div>
           {active === "Profile" && <Profile {...props} />}
           {active === "Overview" && <Dashboard {...props} />}
-          {active === "Point of sale" && (
-            <POS {...props} cart={cart} setCart={C} />
+          {["Point of sale", "Sales"].includes(active) && (
+            <div hidden={active === "Sales"}>
+              <POS {...props} cart={cart} setCart={C} />
+            </div>
           )}
           {active === "Sales" && <Sales {...props} />}
           {active === "Products" && (
@@ -729,7 +753,7 @@ export default function App() {
             </section>
           )}
           {active === "User Guide" && <UserGuide owner={owner} go={go} />}
-          {active === "Inventory" && <Inventory {...props} />}
+
           {active === "Customers" && <Customers {...props} />}
           {active === "Reports" && <Reports {...props} />}
           {active === "Team" && (

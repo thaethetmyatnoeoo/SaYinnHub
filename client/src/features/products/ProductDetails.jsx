@@ -1,6 +1,7 @@
 import { t as tr } from "../../i18n";
 import React, { useState } from "react";
-import { Button, Field, ProductImage } from "../../components/ui";
+import { Button, Field, ProductImage, Badge } from "../../components/ui";
+import { StockHistory, stockDate } from "../inventory/StockHistory";
 import { money } from "../../api";
 import { variantLabel, VariantPicker } from "./ProductGroups";
 import { TemplateFields } from "./TemplateFields";
@@ -63,10 +64,32 @@ export function ProductDetails({
                   {variantLabel(v)}
                   <small>{v.sku}</small>
                 </td>
-                <td>{v.stock}</td>
+                <td>
+                  {v.stock}
+                  <Badge tone={v.stock <= v.threshold ? "amber" : "green"}>
+                    {tr(v.stock <= v.threshold ? "Low stock" : "Healthy stock")}
+                  </Badge>
+                </td>
                 <td>{money(v.price)}</td>
                 <td>
                   <Button onClick={() => edit(v)}>{tr("Edit variant")}</Button>
+                  <Button
+                    onClick={() =>
+                      modal({
+                        title: tr("Inventory updates"),
+                        subtitle: v.name + " · " + variantLabel(v),
+                        content: () => <StockHistory key={v.id} product={v} />,
+                      })
+                    }
+                  >
+                    {tr("Inventory updates")}
+                  </Button>
+                  <small>
+                    {tr("Last updated")}:{" "}
+                    {v.stock_updated_at
+                      ? stockDate(v.stock_updated_at)
+                      : tr("No stock additions yet")}
+                  </small>
                   <Button
                     onClick={() =>
                       modal({

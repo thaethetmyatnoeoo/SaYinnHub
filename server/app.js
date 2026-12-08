@@ -465,7 +465,7 @@ export async function createApp(
   app.get("/api/v1/workspace", async (req, res) => {
     const owner = req.user.role === "OWNER";
     const products = await db.query(
-      "SELECT * FROM products WHERE archived=0 ORDER BY name",
+      "SELECT p.*, (SELECT MAX(m.created) FROM movements m WHERE m.product_id=p.id AND m.delta>0) AS stock_updated_at FROM products p WHERE p.archived=0 ORDER BY p.name",
     );
     await attachFields(db, products);
     const profile = (
@@ -666,14 +666,51 @@ export async function createApp(
     });
     res.json({ ok: true });
   });
-  app.get("/api/v1/inventory/:id/movements", async (req, res) =>
-    res.json(
-      await db.query(
-        "SELECT * FROM movements WHERE product_id=? ORDER BY created DESC LIMIT 100",
-        [req.params.id],
-      ),
-    ),
-  );
+  app.get("/api/v1/inventory/:id/movements", async (req, res) => {
+    if (
+      !(await db.query("SELECT id FROM products WHERE id=?", [req.params.id]))
+        .length
+    )
+      fail("Product not found.", 404);
+    // Preserve the original array response for existing clients.
+    if (req.query.pageSize === undefined) {
+      return res.json(
+        await db.query(
+          "SELECT * FROM movements WHERE product_id=? ORDER BY created DESC,id DESC LIMIT 100",
+          [req.params.id],
+        ),
+      );
+    }
+    const paging = z
+      .object({
+        pageSize: z.coerce.number().int().min(1).max(100),
+        direction: z.enum(["additions"]).optional(),
+        before: z.string().datetime().optional(),
+        beforeId: z.string().min(1).max(100).optional(),
+      })
+      .refine((p) => !!p.before === !!p.beforeId)
+      .parse(req.query);
+    const values = [req.params.id];
+    let cursor = "";
+    if (paging.before) {
+      cursor = " AND (created<? OR (created=? AND id<?))";
+      values.push(paging.before, paging.before, paging.beforeId);
+    }
+    values.push(paging.pageSize + 1);
+    const rows = await db.query(
+      `SELECT * FROM movements WHERE product_id=?${paging.direction === "additions" ? " AND delta>0" : ""}${cursor} ORDER BY created DESC,id DESC LIMIT ?`,
+      values,
+    );
+    const items = rows.slice(0, paging.pageSize);
+    const last = items.at(-1);
+    res.json({
+      items,
+      next:
+        rows.length > paging.pageSize
+          ? { before: last.created, beforeId: last.id }
+          : null,
+    });
+  });
   app.post("/api/v1/inventory/:id", async (req, res) => {
     const d = z
       .object({

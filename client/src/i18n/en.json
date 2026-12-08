@@ -922,5 +922,22 @@
   "End date": "End date",
   "Start date must not be after end date.": "Start date must not be after end date.",
   "Invalid date range.": "Invalid date range.",
-  "Loading…": "Loading…"
+  "Loading…": "Loading…",
+  "Last updated": "Last updated",
+  "Stock history": "Stock history",
+  "View stock history for {{name}}": "View stock history for {{name}}",
+  "View all updates": "View all updates",
+  "Every recorded stock change, newest first.": "Every recorded stock change, newest first.",
+  "Loading stock history…": "Loading stock history…",
+  "No stock changes yet": "No stock changes yet",
+  "New stock adjustments, sales and returns will appear here.": "New stock adjustments, sales and returns will appear here.",
+  "Load older updates": "Load older updates",
+  "You’re viewing all recorded updates.": "You’re viewing all recorded updates.",
+  "Inventory updates": "Inventory updates",
+  "Stock additions and restocks, newest first.": "Stock additions and restocks, newest first.",
+  "No stock additions yet": "No stock additions yet",
+  "Stock additions will appear here when inventory is replenished.": "Stock additions will appear here when inventory is replenished.",
+  "You’re viewing all stock additions.": "You’re viewing all stock additions.",
+  "Sales history": "Sales history",
+  "Back to point of sale": "Back to point of sale"
 }

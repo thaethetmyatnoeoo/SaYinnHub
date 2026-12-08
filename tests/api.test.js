@@ -34,6 +34,132 @@ const payload = (qty = 1) => ({
 const workspace = async (agent) =>
   (await agent.get("/api/v1/workspace").expect(200)).body;
 
+test("inventory exposes last update and pages through all movements without duplicates", async () => {
+  const initial = (await workspace(owner)).products.find(
+    (p) => p.id === product.id,
+  );
+  const previous = (
+    await db.query(
+      "SELECT MAX(created) AS latest FROM movements WHERE product_id=? AND delta>0",
+      [product.id],
+    )
+  )[0].latest;
+  assert.equal(initial.stock_updated_at, previous);
+  // Equal timestamps exercise the stable secondary cursor, beyond the old 100-row cap.
+  const created = "2099-01-01T00:00:00.000Z";
+  for (let i = 0; i < 105; i++)
+    await db.query("INSERT INTO movements VALUES (?,?,?,?,?)", [
+      randomUUID(),
+      product.id,
+      1,
+      "Pagination check",
+      created,
+    ]);
+  assert.equal(
+    (await workspace(cashier)).products.find((p) => p.id === product.id)
+      .stock_updated_at,
+    created,
+  );
+  const ids = [];
+  let next;
+  do {
+    const query = new URLSearchParams({ pageSize: "30", ...next });
+    const result = (
+      await cashier
+        .get(`/api/v1/inventory/${product.id}/movements?${query}`)
+        .expect(200)
+    ).body;
+    ids.push(...result.items.map((m) => m.id));
+    next = result.next;
+  } while (next);
+  const all = await db.query("SELECT id FROM movements WHERE product_id=?", [
+    product.id,
+  ]);
+  assert.equal(ids.length, all.length);
+  assert.equal(new Set(ids).size, ids.length);
+  await owner
+    .get(`/api/v1/inventory/${product.id}/movements?pageSize=101`)
+    .expect(400);
+  await owner
+    .get(
+      `/api/v1/inventory/${product.id}/movements?pageSize=30&before=${created}`,
+    )
+    .expect(400);
+  await owner
+    .get("/api/v1/inventory/missing/movements?pageSize=30")
+    .expect(404);
+  await request(app)
+    .get(`/api/v1/inventory/${product.id}/movements?pageSize=30`)
+    .expect(401);
+});
+
+test("stock adjustment refreshes latest timestamp and appears in history", async () => {
+  await cashier
+    .post(`/api/v1/inventory/${product.id}`)
+    .send({ delta: 3, reason: "Supplier delivery test" })
+    .expect(200);
+  const updated = (await workspace(cashier)).products.find(
+    (p) => p.id === product.id,
+  );
+  assert.equal(updated.stock, product.stock + 3);
+  const history = (
+    await cashier
+      .get(`/api/v1/inventory/${product.id}/movements?pageSize=30`)
+      .expect(200)
+  ).body;
+  const movement = history.items.find(
+    (m) => m.reason === "Supplier delivery test",
+  );
+  assert.ok(movement);
+  assert.equal(updated.stock_updated_at, movement.created);
+  assert.equal(movement.delta, 3);
+});
+
+test("inventory additions exclude reductions without deleting movement history", async () => {
+  for (const [delta, created] of [
+    [4, "2098-01-01T00:00:00.000Z"],
+    [-2, "2099-01-01T00:00:00.000Z"],
+  ]) {
+    await db.query("INSERT INTO movements VALUES (?,?,?,?,?)", [
+      randomUUID(),
+      product.id,
+      delta,
+      delta > 0 ? "Restock" : "Sale",
+      created,
+    ]);
+  }
+  const updated = (await workspace(owner)).products.find(
+    (p) => p.id === product.id,
+  );
+  assert.equal(updated.stock_updated_at, "2098-01-01T00:00:00.000Z");
+  const additions = [];
+  let next;
+  do {
+    const query = new URLSearchParams({
+      pageSize: "1",
+      direction: "additions",
+      ...next,
+    });
+    const response = (
+      await cashier
+        .get(`/api/v1/inventory/${product.id}/movements?${query}`)
+        .expect(200)
+    ).body;
+    additions.push(...response.items);
+    next = response.next;
+  } while (next);
+  assert.ok(additions.length);
+  assert.ok(additions.every((m) => m.delta > 0));
+  const full = (
+    await owner.get(`/api/v1/inventory/${product.id}/movements`).expect(200)
+  ).body;
+  assert.ok(
+    full.some(
+      (m) => m.delta === -2 && m.created === "2099-01-01T00:00:00.000Z",
+    ),
+  );
+});
+
 test("custom report dates include the full Myanmar day, validate ranges and exceed the workspace limit", async () => {
   const [sample] = await db.query("SELECT * FROM sales LIMIT 1");
   await db.transaction(async (tx) => {
